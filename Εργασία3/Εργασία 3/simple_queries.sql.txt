@@ -1,0 +1,175 @@
+--"Τα ονόματα των δέκα πιο δημοφιλών καλλιτεχνών"
+
+SELECT TOP(10) name 
+FROM artists
+ORDER BY followers DESC;
+
+--"Ο μέσος χρόνος διάρκειας των τραγουδιών του Gangsta L"
+ SELECT avg(duration)
+-----------------------------------------------------------------------------------------
+
+
+--"Ανάκτηση του ονόματος και της δημοτικότητας του  δημοφιλέστερου από όλα τα άλμπουμς"
+SELECT name 
+FROM albums
+WHERE popularity in (SELECT max(popularity) FROM albums)
+ 
+Ερώτηση 1
+--"Επιστρέφουμε το πλήθος τον τραγουδιών του καλλιτέχνη Roy Todd"
+
+SELECT  COUNT(DISTINCT track_id)
+FROM artists AS a
+JOIN r_track_artist AS ta
+	ON a.id=ta.artist_id
+
+WHERE a.name = 'Roy Todd';
+
+Ερώτηση 2
+--"Επιστρέφουμε τα ονόματα των τραγουδιών του καλλιτέχνη Tchoupi"
+SELECT DISTINCT tr.name AS track_name
+FROM artists AS a
+JOIN r_track_artist AS ta
+	ON a.id=ta.artist_id
+JOIN tracks AS tr
+	ON ta.track_id=tr.id
+WHERE 
+	a.name = 'Tchoupi';
+
+Ερώτηση 3
+--"Επιστρέφουμε τους 5 πιο δημοφιλείς καλλιτέχνες
+
+SELECT TOP(5) artists.name
+FROM artists 
+JOIN r_track_artist
+ON artists.id = r_track_artist.artist_id
+
+JOIN tracks
+ON r_track_artist.track_id = tracks.id
+
+--Άλλαξα τον τύπο της στήλης release_date του πίνακα albums σε DATE
+
+ALTER TABLE albums
+ALTER COLUMN release_date DATE;
+
+Ερώτηση 4
+--"Επιλέγουμε όλα τα άλμπουμς του καλλιτέχνη  Francesco Delgado τα οποία έχουν κυκλοφορήσει από τις 2023-1-10 μέχρι τις 2025-3-25"
+SELECT albums.name,albums.release_date
+FROM artists
+JOIN r_albums_artists
+ON artists.id = r_albums_artists.artist_id
+JOIN albums 
+ON albums.id = r_albums_artists.album_id
+WHERE artists.name = 'Francesco Delgado' AND 
+albums.release_date BETWEEN '2023-1-10' AND '2025-3-25'
+
+Ερώτηση 5
+--"Επιστρέφουμε το μέσο όρο διάρκειας των τραγουδιών του άλμπουμ με όνομα 'You Make Me Feel Brand New' "
+SELECT AVG(tracks.duration)
+FROM albums
+JOIN r_albums_tracks
+ON albums.id = r_albums_tracks.album_id 
+JOIN tracks 
+ON tracks.id = r_albums_tracks.track_id 
+WHERE albums.name = 'I Will Be Waiting'
+
+Ερώτηση 6
+--"Επιστρέφουμε τα ονόματα των καλλιτεχνών οι οποίοι τραγουδούν κλασική μουσική με αλφαβητική σειρά"
+
+
+SELECT DISTINCT artists.name
+FROM artists 
+JOIN r_artist_genre
+ON artists.id = r_artist_genre.artist_id
+WHERE r_artist_genre.genre_name = 'classical'
+ORDER BY artists.name
+
+
+SELECT DISTINCT  artists.name,albums.popularity
+FROM albums
+JOIN r_albums_artists
+ON albums.id = r_albums_artists.artist_id
+JOIN artists
+ON artists.id = r_albums_artists.artist_id
+
+GROUP BY artists.name,albums.popularity
+HAVING SUM(albums.popularity)>20 
+
+
+The multi-part identifier "tracks.duration" could not be bound.
+
+Ερώτηση 7
+--"Επιστρέφουμε τη μέγιστη δημοτικότητα όλων των τραγουδιών του καλλιτέχνη Electric Wizard"
+
+SELECT MAX(tracks.popularity)
+FROM artists
+JOIN r_track_artist
+ON artists.id = r_track_artist.artist_id 
+JOIN tracks
+ON tracks.id = r_track_artist.track_id
+WHERE artists.name = 'Electric Wizard' 
+
+Ερώτηση 8
+--"Επιστρέφουμε τα  άλμπουμς τα οποία έχουν   συνολική διάρκεια μεγαλύτερη από 5000000"
+
+SELECT   albums.name,SUM(tracks.duration) AS TotalDuration
+FROM ablums
+JOIN r_albums_tracks
+ON albums.id = r_albums_tracks.album_id
+JOIN tracks
+ON tracks.id = r_albums_tracks.track_id
+GROUP BY albums.name
+HAVING SUM(tracks.duration)>1000
+ORDER BY SUM(tracks.duration) DESC;
+
+Ερώτηση 9
+--"Επιστρέφουμε όλα τα τραγούδια του 2Pac με δημοτικότητα μεγαλύτερη από 50 αλλιώς εμφανίζεται η τιμή NULL στη δημοτικότητα "
+SELECT tracks.name , tracks.popularity
+FROM tracks
+LEFT JOIN r_tracks_artists
+ON tracks.id = r_track_artist.track_id
+JOIN artists 
+ON artists.id = r_track_artist.artist_id
+WHERE artists.name = '2Pac' 	AND tracks.popularity> 50 
+
+--
+Ερώτηση 10
+--"Επιστρέφει όλα τα τραγούδια του '2Pac' και τον αντίστοιχο σύνδεσμο και σε όποιο τραγούδι δεν υπάρχει επιστρέφει NULL
+SELECT tracks.name,tracks.preview_url
+FROM artists
+LEFT JOIN r_track_artist
+ON artists.id = r_track_artist.artist_id
+LEFT JOIN tracks
+ON tracks.id = r_track_artist.track_id
+WHERE artists.name = '2Pac'
+
+Ερώτηση 11
+--"Επιστρέφουμε τα ονόματα των τραγουδιών  και την αντίστοιχη δημοτικότητα του καλλιτέχνη Agho τα οποία έχουν δημοτικότητα
+--μεγαλύτερη από 20 και μικρότερη από 40 "
+SELECT DISTINCT tracks.name,tracks.popularity
+FROM artists
+JOIN r_track_artist
+ON artists.id = r_track_artist.artist_id
+JOIN tracks
+ON tracks.id = r_track_artist.track_id 
+WHERE artists.name = 'Agho'
+GROUP BY tracks.name,tracks.popularity
+HAVING (tracks.popularity BETWEEN 10 AND 50 ) 
+ORDER BY tracks.name;
+
+Ερώτηση 12
+--"Επιστρέφουμε όλα τα τραγούδια της pop μουσικής τα οποία έχουν δημοτικότητα πάνω από 40 καθώς και το όνομα του καλλιτέχνη."  
+
+SELECT tracks.name AS track_name ,artists.name AS artist_name
+FROM artists
+JOIN r_track_artist
+ON artists.id=r_track_artist.artist_id
+LEFT JOIN tracks
+ON tracks.id = r_track_artist.track_id AND tracks.popularity >40
+JOIN r_artist_genre 
+ON r_artist_genre.artist_id =artists.id 
+WHERE r_artist_genre.genre_name = 'pop';
+  
+
+
+
+

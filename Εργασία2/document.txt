@@ -1,0 +1,7 @@
+Δημήτρης Μαλλιαρός, 3210112
+Φίλιππος-Νικόλαος Καπέλος, 3230064
+
+Endpoint: mysqlserver3230064.database.windows.net
+Database: ExercisesDatabase
+Username: examiner
+Password: 3230064E#

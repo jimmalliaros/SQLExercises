@@ -1,0 +1,109 @@
+--Δημιουργώ τα κλειδιά του πίνακα ratings
+
+ALTER TABLE ratings
+ADD CONSTRAINT PK_ratings PRIMARY KEY (user_id,album_id);
+
+ALTER TABLE ratings
+ADD CONSTRAINT FK_ratings_album_id 
+FOREIGN KEY (album_id) REFERENCES albums(id);
+
+--Προσθέτω τη στήλη AVG_Rating στον πίνακα albums η οποία έχει τύπο float
+
+ALTER TABLE albums
+ADD AVG_Rating float;
+
+UPDATE albums
+SET AVG_Rating =(SELECT SUM(rating)
+		FROM ratings
+		WHERE id = ratings.album_id)/(SELECT COUNT(*) FROM ratings WHERE id = ratings.album_id);
+
+
+CREATE TRIGGER albums_trigger ON albums
+AFTER INSERT
+AS 
+BEGIN 
+	UPDATE albums
+SET AVG_Rating =(SELECT SUM(rating)
+		FROM ratings
+		WHERE id = ratings.album_id)/(SELECT COUNT(*) FROM ratings WHERE id = ratings.album_id);
+
+
+--Μέρος Β:Ερωτήματα συνάθροισης με ομαδοποίηση
+
+--5.
+
+SELECT YEAR(albums.release_date) as year,COUNT(albums.id) as albums_per_year
+FROM albums
+WHERE  albums.popularity>40
+GROUP BY YEAR(release_date);  
+
+--6.
+
+SELECT YEAR(albums.release_date) as year,COUNT(albums.id) as albums_per_year
+FROM albums
+WHERE  albums.popularity>40 OR albums.album_type = 'single'
+GROUP BY YEAR(release_date);
+
+--7
+
+SELECT
+
+--8   
+  
+SELECT artists.name as artist , YEAR(albums.release_date) as year,COUNT (albums.id) as albums_per_year
+FROM artists
+JOIN r_albums_artists
+ON artists.id = r_albums_artists.artist_id
+JOIN albums ON albums.id = r_albums_artists.album_id 
+GROUP BY artists.name,YEAR(albums.release_date)
+HAVING  artists.name = 'Various Artists';
+
+--9
+
+SELECT YEAR(albums.release_date) as year ,MAX(albums.popularity) as max_popularity
+FROM albums
+GROUP BY albums.release_date
+HAVING  MAX(albums.popularity) <>0;
+
+--10
+
+SELECT artists.name as artist
+FROM artists
+JOIN r_albums_artists
+ON artists.id = r_albums_artists.artist_id
+JOIN albums 
+ON albums.id = r_albums_artists.album_id
+GROUP BY artists.name
+HAVING COUNT(artists.id)>1;
+
+--11
+
+CREATE View ratings_view AS
+	SELECT ratings.user_id,AVG(ratings.rating) as avg_rating ,COUNT(ratings.user_id) as rating_count
+	FROM ratings
+	GROUP BY ratings.user_id;
+
+
+--12
+
+SELECT TOP 10 albums.name  as album_title, albums.popularity
+FROM albums
+ORDER BY albums.popularity DESC;
+
+--13
+
+SELECT YEAR(albums.release_date) as year , albums.popularity as most_popolar_album
+FROM albums
+WHERE albums.popularity NOT IN (SELECT a.popularity FROM albums  a WHERE a.popularity >albums.popularity AND a.release_date=albums.release_date)
+ORDER BY YEAR(albums.release_date) ,albums.popularity;  
+
+--14
+
+SELECT artists.name 
+FROM artists
+WHERE artists.id EXISTS IN (SELECT artist.id FROM artists JOIN r_artist_genre ON artists.id =r_artist_genre.artist_id AND 
+
+--16
+
+
+  
